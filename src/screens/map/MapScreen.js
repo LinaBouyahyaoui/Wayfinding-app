@@ -78,7 +78,7 @@ const MapScreen = ({ route }) => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { theme, isDark } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { location, locationEnabled, calculateDistance, formatDistance } =
     useLocation();
   const { width, height } = useWindowDimensions();
@@ -531,29 +531,26 @@ const MapScreen = ({ route }) => {
       {/* Header Overlay */}
       <View style={[styles.headerOverlay, { paddingTop: insets.top }]}>
         <View style={styles.headerContent}>
-          <View style={styles.headerRow}>
-            <Text style={styles.headerTitle}>{t("map.title")}</Text>
+          <Text style={styles.headerTitle}>{t("map.title")}</Text>
 
-            {/* Starting Point Selector - Compact */}
-            <TouchableOpacity
-              style={styles.startingPointChip}
-              onPress={() => setShowStartingPointModal(true)}
-            >
-              <Ionicons
-                name="radio-button-on"
-                size={12}
-                color={theme.colors.accent.green}
-              />
-              <Text style={styles.startingPointChipText} numberOfLines={1}>
-                {startingPoint.name}
-              </Text>
-              <Ionicons
-                name="chevron-down"
-                size={14}
-                color={theme.colors.text.tertiary}
-              />
-            </TouchableOpacity>
-          </View>
+          {/* Starting Point - "From" row (tap to choose Building 4, 8B, or 1) */}
+          <TouchableOpacity
+            style={styles.fromRow}
+            onPress={() => setShowStartingPointModal(true)}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.fromLabel}>{t("map.from")}</Text>
+            <Text style={styles.fromValue} numberOfLines={1}>
+              {language === "fr" && startingPoint.nameFr
+                ? startingPoint.nameFr
+                : startingPoint.name}
+            </Text>
+            <Ionicons
+              name="chevron-down"
+              size={20}
+              color={theme.colors.primary.main}
+            />
+          </TouchableOpacity>
 
           {/* Search Destination Button - redirects to search tab */}
           <TouchableOpacity
@@ -735,7 +732,9 @@ const MapScreen = ({ route }) => {
                           styles.startingPointOptionTextActive,
                       ]}
                     >
-                      {item.name}
+                      {language === "fr" && item.nameFr
+                        ? item.nameFr
+                        : item.name}
                     </Text>
                     {startingPoint.id === item.id && (
                       <Ionicons
@@ -903,7 +902,9 @@ const MapScreen = ({ route }) => {
             </View>
             <View style={styles.routeLocations}>
               <Text style={styles.routeLocationText} numberOfLines={1}>
-                {startingPoint.name}
+                {language === "fr" && startingPoint.nameFr
+                  ? startingPoint.nameFr
+                  : startingPoint.name}
               </Text>
               <Text style={styles.routeLocationText} numberOfLines={1}>
                 {LOCATIONS.find((l) => l.id === destinationId)?.name ||
@@ -957,15 +958,34 @@ const createStyles = (theme, isTablet, isLandscape, insets) =>
       marginBottom: 12,
       gap: 10,
     },
-    headerRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
     headerTitle: {
       fontSize: isTablet ? 22 : 18,
       fontWeight: "700",
       color: theme.colors.text.primary,
+      marginBottom: 8,
+    },
+    fromRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: theme.colors.primary.main + "18",
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      borderRadius: 12,
+      gap: 10,
+      marginBottom: 10,
+      borderWidth: 1,
+      borderColor: theme.colors.primary.main + "40",
+    },
+    fromLabel: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: theme.colors.text.secondary,
+    },
+    fromValue: {
+      flex: 1,
+      fontSize: 16,
+      fontWeight: "600",
+      color: theme.colors.primary.main,
     },
     startingPointChip: {
       flexDirection: "row",

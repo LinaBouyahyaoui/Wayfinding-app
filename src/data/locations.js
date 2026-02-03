@@ -36,6 +36,37 @@ export const LOCATIONS = [
       "Administrative building housing Business Office, Registrar, and Financial Aid",
   },
   {
+    id: "building-2",
+    name: "Building 2",
+    nameAlt: "Administration",
+    category: "administrative",
+    coordinates: { latitude: 33.53909149933441, longitude: -5.106382815572135 },
+    description: "Administration building with Store, Cafeteria, and SAO",
+  },
+  {
+    id: "building-2-store",
+    name: "Store (Building 2)",
+    nameAlt: "Campus Store / Shop",
+    category: "other",
+    coordinates: { latitude: 33.53909149933441, longitude: -5.106382815572135 },
+    description: "Campus store in Building 2",
+  },
+  {
+    id: "building-2-cafeteria",
+    name: "Cafeteria (Building 2)",
+    category: "dining",
+    coordinates: { latitude: 33.53909149933441, longitude: -5.106382815572135 },
+    description: "Cafeteria in Building 2",
+  },
+  {
+    id: "building-2-sao",
+    name: "SAO (Building 2)",
+    nameAlt: "SAO + DSA",
+    category: "administrative",
+    coordinates: { latitude: 33.53909149933441, longitude: -5.106382815572135 },
+    description: "Student Affairs Office in Building 2",
+  },
+  {
     id: "building-3",
     name: "Building 3",
     nameAlt: "Student Center",
@@ -701,12 +732,11 @@ export const CATEGORIES = {
   },
 };
 
-// Starting points for navigation
+// Starting points for navigation (Building 4, 8B, 1 have route data)
 export const STARTING_POINTS = [
   { id: "building-4", name: "Building 4", nameFr: "Bâtiment 4" },
-  { id: "building-1", name: "Building 1", nameFr: "Bâtiment 1" },
   { id: "building-8b", name: "Building 8B", nameFr: "Bâtiment 8B" },
-  { id: "main-gate", name: "Main Gate", nameFr: "Entrée Principale" },
+  { id: "building-1", name: "Building 1", nameFr: "Bâtiment 1" },
 ];
 
 // Campus center coordinates for map

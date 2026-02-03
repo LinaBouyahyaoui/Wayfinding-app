@@ -14,4 +14,10 @@ export {
   getPeopleByDepartment,
   PEOPLE_DATA,
 } from "./people";
-export { ROUTES_FROM_BUILDING_4, getRoute, routeToLatLng } from "./routes";
+export {
+  ROUTES_FROM_BUILDING_4,
+  ROUTES_FROM_BUILDING_8B,
+  ROUTES_FROM_BUILDING_1,
+  getRoute,
+  routeToLatLng,
+} from "./routes";
