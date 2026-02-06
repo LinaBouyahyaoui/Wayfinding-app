@@ -134,20 +134,16 @@ const MapScreen = ({ route }) => {
             `);
 
             if (routeData) {
-              // Fit bounds to show the route
+              // Fit bounds to show the route with animated drawing
               const latLngRoute = routeToLatLng(routeData);
               const routeCoords = JSON.stringify(latLngRoute);
               webViewRef.current.injectJavaScript(`
-                if (window.currentRoute) {
-                  map.removeLayer(window.currentRoute);
-                }
-                window.currentRoute = L.polyline(${routeCoords}, {
+                animateRoute(${routeCoords}, {
                   color: '#4A90D9',
                   weight: 5,
                   opacity: 0.8,
-                  dashArray: '10, 10'
-                }).addTo(map);
-                map.fitBounds(window.currentRoute.getBounds(), { padding: [50, 50] });
+                  duration: 800
+                });
                 true;
               `);
             } else {
@@ -219,16 +215,12 @@ const MapScreen = ({ route }) => {
         if (webViewRef.current) {
           const routeCoords = JSON.stringify(latLngRoute);
           webViewRef.current.injectJavaScript(`
-          if (window.currentRoute) {
-            map.removeLayer(window.currentRoute);
-          }
-          window.currentRoute = L.polyline(${routeCoords}, {
+          animateRoute(${routeCoords}, {
             color: '#4A90D9',
             weight: 5,
             opacity: 0.8,
-            dashArray: '10, 10'
-          }).addTo(map);
-          map.fitBounds(window.currentRoute.getBounds(), { padding: [50, 50] });
+            duration: 800
+          });
           true;
         `);
         }
@@ -472,6 +464,86 @@ const MapScreen = ({ route }) => {
       Object.keys(markerObjects).forEach(function(id) {
         markerObjects[id].setOpacity(1);
       });
+    }
+
+    // Animate route drawing from start to end (Google Maps style)
+    // Uses distance-based interpolation for smooth, continuous drawing
+    function animateRoute(coords, options) {
+      if (!coords || coords.length < 2) return;
+      if (window.currentRoute) {
+        map.removeLayer(window.currentRoute);
+        window.currentRoute = null;
+      }
+      var opts = options || {};
+      var color = opts.color || '#4A90D9';
+      var weight = opts.weight || 5;
+      var opacity = opts.opacity !== undefined ? opts.opacity : 0.8;
+      var duration = opts.duration || 800;
+
+      // Precompute cumulative segment lengths
+      var segmentLengths = [];
+      var totalLength = 0;
+      for (var i = 1; i < coords.length; i++) {
+        var d = Math.sqrt(
+          Math.pow(coords[i][0] - coords[i-1][0], 2) +
+          Math.pow(coords[i][1] - coords[i-1][1], 2)
+        );
+        totalLength += d;
+        segmentLengths.push({ start: totalLength - d, end: totalLength, from: coords[i-1], to: coords[i] });
+      }
+
+      function getPointAtDistance(dist) {
+        if (dist <= 0) return coords[0];
+        if (dist >= totalLength) return coords[coords.length - 1];
+        for (var j = 0; j < segmentLengths.length; j++) {
+          var seg = segmentLengths[j];
+          if (dist <= seg.end) {
+            var t = (dist - seg.start) / (seg.end - seg.start);
+            return [
+              seg.from[0] + t * (seg.to[0] - seg.from[0]),
+              seg.from[1] + t * (seg.to[1] - seg.from[1])
+            ];
+          }
+        }
+        return coords[coords.length - 1];
+      }
+
+      var polyline = L.polyline([], {
+        color: color,
+        weight: weight,
+        opacity: opacity
+      }).addTo(map);
+
+      window.currentRoute = polyline;
+      var startTime = null;
+
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+      function animateFrame(timestamp) {
+        if (!startTime) startTime = timestamp;
+        var elapsed = timestamp - startTime;
+        var linearProgress = Math.min(elapsed / duration, 1);
+        var progress = easeOutCubic(linearProgress);
+        var distanceAlong = progress * totalLength;
+        var visibleCoords = [coords[0]];
+        var accumulated = 0;
+        for (var k = 0; k < segmentLengths.length && accumulated + (segmentLengths[k].end - segmentLengths[k].start) <= distanceAlong; k++) {
+          visibleCoords.push(segmentLengths[k].to);
+          accumulated = segmentLengths[k].end;
+        }
+        var tip = getPointAtDistance(distanceAlong);
+        if (visibleCoords[visibleCoords.length - 1][0] !== tip[0] || visibleCoords[visibleCoords.length - 1][1] !== tip[1]) {
+          visibleCoords.push(tip);
+        }
+        polyline.setLatLngs(visibleCoords);
+        if (linearProgress < 1) {
+          requestAnimationFrame(animateFrame);
+        } else {
+          polyline.setLatLngs(coords);
+          map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+        }
+      }
+      requestAnimationFrame(animateFrame);
     }
 
     // Listen for map events
